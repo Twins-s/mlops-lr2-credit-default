@@ -37,7 +37,7 @@ packages = ["src"]
 [tool.ruff]
 line-length = 88
 target-version = "py312"
-extend-exclude = ["notebooks"]     # в ноутбуках есть команды оболочки
+extend-exclude = ["notebooks", "reports"]  # в ноутбуках есть команды оболочки; reports — генерируются
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "NPY", "PD"]

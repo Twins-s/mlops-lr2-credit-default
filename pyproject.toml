@@ -14,6 +14,8 @@ dependencies = [
     "dvc>=3.55",
     "mlflow>=3.0",
     "pandera>=0.22",
+    "cloudpickle>=3.0",
+    "optuna>=4.0",
 ]
 
 [dependency-groups]

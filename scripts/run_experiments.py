@@ -17,24 +17,20 @@ import copy
 import csv
 import json
 import subprocess
+import sys
 import time
 from pathlib import Path
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from params_edit import set_section  # noqa: E402
 
 PARAMS = Path("params.yaml")
 RUN_ID = Path("reports/run_id.txt")
 OUT_CSV = Path("reports/lr2_experiments.csv")
 OUT_MD = Path("reports/lr2_experiments.md")
 METRICS = ["roc_auc", "pr_auc", "f1", "precision", "recall", "accuracy"]
-
-
-def write_params(params: dict) -> None:
-    PARAMS.write_text(
-        yaml.safe_dump(params, allow_unicode=True, sort_keys=False),
-        encoding="utf-8",
-        newline="\n",
-    )
 
 
 def describe(train: dict) -> str:
@@ -60,7 +56,10 @@ def main() -> None:
         for number, variant in enumerate(grid, start=1):
             params = copy.deepcopy(base)
             params["train"].update(variant)
-            write_params(params)
+            # Каждый вариант — от исходного файла: изменения не накапливаются,
+            # комментарии params.yaml сохраняются.
+            PARAMS.write_text(original_text, encoding="utf-8", newline="\n")
+            set_section("train", variant)
             started = time.perf_counter()
             subprocess.run(["dvc", "repro", "-f"], check=True, capture_output=True)
             elapsed = time.perf_counter() - started

@@ -85,6 +85,18 @@ def promote(model_name: str, metric: str, greater_is_better: bool = True) -> boo
     return better
 
 
+def describe(params: dict[str, str]) -> str:
+    """Главные гиперпараметры запуска в одну строку."""
+    if params.get("model") == "logistic_regression":
+        return f"C={params.get('C')}"
+    sizes = "/".join(
+        params.get(k, "-") for k in ("n_estimators", "max_depth", "min_samples_leaf")
+    )
+    if "boosting" in params.get("model", ""):
+        sizes += f", lr={float(params.get('learning_rate', 0)):.3g}"
+    return sizes
+
+
 def show(model_name: str, metric: str) -> list[dict]:
     """Состояние реестра: алиас, версия, модель, параметры, метрика."""
     client = _client()
@@ -100,10 +112,7 @@ def show(model_name: str, metric: str) -> list[dict]:
                 "alias": alias,
                 "version": version.version,
                 "model": p.get("model"),
-                "params": "/".join(
-                    p.get(k, "-")
-                    for k in ("n_estimators", "max_depth", "min_samples_leaf")
-                ),
+                "params": describe(p),
                 metric: run.data.metrics.get(metric),
                 "run_id": version.run_id,
             }

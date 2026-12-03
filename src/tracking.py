@@ -51,6 +51,15 @@ def run_tags() -> dict[str, str]:
     return tags
 
 
+def run_name(params: dict[str, Any]) -> str:
+    """Короткое имя запуска: модель и её главные гиперпараметры."""
+    model = params.get("model", "run")
+    if model == "logistic_regression":
+        return f"{model}-C{params.get('C')}"
+    sizes = (params.get(k) for k in ("n_estimators", "max_depth", "min_samples_leaf"))
+    return f"{model}-" + "/".join(str(v) for v in sizes)
+
+
 def start_run(experiment: str, params: dict[str, Any]):
     """Открывает запуск, записывает параметры и сохраняет его идентификатор."""
     if not enabled():
@@ -58,8 +67,7 @@ def start_run(experiment: str, params: dict[str, Any]):
     import mlflow
 
     mlflow.set_experiment(experiment)
-    name = params.get("model", "run")
-    run = mlflow.start_run(run_name=f"{name}-{params.get('n_estimators', '')}")
+    run = mlflow.start_run(run_name=run_name(params))
     mlflow.log_params(params)
     mlflow.set_tags(run_tags())
     _write(RUN_ID_FILE, run.info.run_id)

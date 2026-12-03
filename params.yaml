@@ -1,40 +1,34 @@
-# Все параметры пайплайна. Менять только здесь, в коде чисел быть не должно.
 ingest:
   source: data/external/credit_default.csv
-  until_id: 30000             # граница порции: v1 — 15000, v2 — 30000 (вся выборка)
-  stream_limit_bal: 300000    # клиенты с лимитом выше — поток для ЛР4
-
+  until_id: 30000
+  stream_limit_bal: 300000
 data:
   raw: data/raw/credit.csv
   target: default
-  drop: [ID]
+  drop:
+  - ID
   test_size: 0.2
-  split: stratified           # stratified | random | ordered (по порядку ID)
-
+  split: stratified
 featurize:
-  clean_categories: true      # EDUCATION 0/5/6 -> 4, MARRIAGE 0 -> 3
-  aggregates: true            # агрегаты по истории платежей
-
+  clean_categories: true
+  aggregates: true
 train:
-  model: gradient_boosting    # logistic_regression | random_forest | gradient_boosting | hist_gradient_boosting
-  n_estimators: 200
-  max_depth: 3
+  model: random_forest
+  n_estimators: 300
+  max_depth: 10
   min_samples_leaf: 20
-  learning_rate: 0.05         # только для бустинга
-  subsample: 0.8              # только для gradient_boosting
-  C: 1.0                      # только для logistic_regression
-  class_weight: none          # none | balanced
+  learning_rate: 0.05
+  subsample: 0.8
+  C: 1.0
+  class_weight: none
   seed: 42
-
 evaluate:
-  min_roc_auc: 0.70           # порог допуска модели
-  threshold: 0.5              # порог вероятности для меток класса
-
+  min_roc_auc: 0.7
+  threshold: 0.5
 mlflow:
   experiment: credit-default
   model_name: credit-default-classifier
   primary_metric: roc_auc
-
 monitor:
-  drift_share_threshold: 0.3  # доля дрейфующих признаков, выше которой заводится Issue
-  min_roc_auc_on_stream: 0.70 # порог качества на новой порции данных
+  drift_share_threshold: 0.3
+  min_roc_auc_on_stream: 0.7

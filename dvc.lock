@@ -100,9 +100,9 @@ stages:
     params:
       params.yaml:
         train:
-          model: gradient_boosting
-          n_estimators: 200
-          max_depth: 3
+          model: random_forest
+          n_estimators: 300
+          max_depth: 10
           min_samples_leaf: 20
           learning_rate: 0.05
           subsample: 0.8
@@ -112,8 +112,8 @@ stages:
     outs:
     - path: models/model.joblib
       hash: md5
-      md5: ed6124b800d4f87a48cb9973b8840517
-      size: 263026
+      md5: bca81694ff5e67c3ff825911f9a3a1a5
+      size: 10351778
   evaluate:
     cmd: python -m src.evaluate
     deps:
@@ -123,8 +123,8 @@ stages:
       size: 722026
     - path: models/model.joblib
       hash: md5
-      md5: ed6124b800d4f87a48cb9973b8840517
-      size: 263026
+      md5: bca81694ff5e67c3ff825911f9a3a1a5
+      size: 10351778
     - path: src/evaluate.py
       hash: md5
       md5: 5fb7f92e6cbe76c4d0d6e2ac4ca44d72
@@ -145,9 +145,9 @@ stages:
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: 09bce4d2d2b735ee111fdf5ddf379db7
-      size: 142
+      md5: abe15c76d095ad3a480c9f95e275af6c
+      size: 141
     - path: reports/plots/roc.csv
       hash: md5
-      md5: 81818fec2e92be859b46d3d431d682bd
-      size: 1333
+      md5: fca5c7bed84b58267838ea25599d7da1
+      size: 1337
